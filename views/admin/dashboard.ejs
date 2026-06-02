@@ -1,0 +1,80 @@
+<div class="admin-page-header">
+  <h1>📊 Dashboard</h1>
+  <p>Tổng quan hệ thống ĐiệnNước Pro</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="scard">
+    <div class="scard-lbl">Tổng sản phẩm</div>
+    <div class="scard-val g"><%= stats.productCount %></div>
+    <div class="scard-sub">sản phẩm đang có</div>
+  </div>
+  <div class="scard">
+    <div class="scard-lbl">Tổng đơn hàng</div>
+    <div class="scard-val g"><%= stats.orderCount %></div>
+    <div class="scard-sub">tất cả trạng thái</div>
+  </div>
+  <div class="scard">
+    <div class="scard-lbl">Khách hàng</div>
+    <div class="scard-val"><%= stats.userCount %></div>
+    <div class="scard-sub">tài khoản đã đăng ký</div>
+  </div>
+  <div class="scard">
+    <div class="scard-lbl">Doanh thu</div>
+    <div class="scard-val g" style="font-size:16px"><%= stats.revenue.toLocaleString('vi-VN') %> đ</div>
+    <div class="scard-sub">từ đơn đã giao</div>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div style="display:flex;gap:10px;margin-bottom:2rem;flex-wrap:wrap">
+  <a href="/admin/products/new" class="btn-primary">➕ Thêm sản phẩm</a>
+  <a href="/admin/banners" class="btn-secondary">🖼️ Quản lý banner</a>
+  <a href="/admin/orders?status=pending" class="btn-outline">⏳ Đơn chờ xác nhận</a>
+  <a href="/admin/reports" class="btn-outline">📈 Xem báo cáo</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+  <!-- Recent orders -->
+  <div class="tbox">
+    <div class="thead2"><span class="ttitle">🧾 Đơn hàng mới nhất</span><a href="/admin/orders" class="btn-outline btn-sm">Xem tất cả</a></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <% recentOrders.forEach(o => { %>
+          <tr>
+            <td><a href="/admin/orders" style="color:var(--green);font-weight:700">#<%= o._id.toString().slice(-6).toUpperCase() %></a></td>
+            <td style="font-size:12px"><div><%= o.user?.name||'—' %></div><div style="color:var(--g400)"><%= o.user?.email||'' %></div></td>
+            <td style="font-weight:700;color:var(--green);white-space:nowrap"><%= o.total.toLocaleString('vi-VN') %> đ</td>
+            <td><span class="btag <%= statusClass(o.status) %>"><%= statusLabel(o.status) %></span></td>
+          </tr>
+          <% }) %>
+          <% if(!recentOrders.length){ %><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:1.5rem">Chưa có đơn hàng</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent products -->
+  <div class="tbox">
+    <div class="thead2"><span class="ttitle">📦 Sản phẩm mới nhất</span><a href="/admin/products" class="btn-outline btn-sm">Xem tất cả</a></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th></tr></thead>
+        <tbody>
+          <% recentProducts.forEach(p => { %>
+          <tr>
+            <td><div style="font-weight:600"><%= p.name %></div><div style="font-size:11px;color:var(--g400)"><%= p.brand %></div></td>
+            <td><span class="btag <%= p.type==='electric'?'badge-electric':'badge-water' %>"><%= p.category %></span></td>
+            <td style="font-weight:700;color:var(--green);white-space:nowrap"><%= p.price.toLocaleString('vi-VN') %> đ</td>
+            <td><span class="btag <%= p.stock<20?'blow':'bok' %>"><%= p.stock %></span></td>
+          </tr>
+          <% }) %>
+          <% if(!recentProducts.length){ %><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:1.5rem">Chưa có sản phẩm</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a><span class="breadcrumb-sep">›</span>
+      <a href="/products">Sản phẩm</a><span class="breadcrumb-sep">›</span>
+      <a href="/products/category/<%= CAT_SLUG[product.category] %>"><%= product.category %></a><span class="breadcrumb-sep">›</span>
+      <span><%= product.name %></span>
+    </div>
+  </div>
+</div>
+
+<div class="detail-wrap">
+  <!-- Image -->
+  <div class="detail-img">
+    <% if (product.image) { %>
+      <img src="<%= product.image %>" alt="<%= product.name %>">
+    <% } else { %>
+      <span><%= product.icon || '📦' %></span>
+    <% } %>
+  </div>
+
+  <!-- Info -->
+  <div>
+    <div class="detail-brand"><%= product.brand %></div>
+    <div class="detail-name"><%= product.name %></div>
+    <span class="badge <%= product.type==='electric' ? 'badge-electric' : 'badge-water' %>" style="margin-bottom:1rem;display:inline-flex">
+      <%= product.type==='electric' ? '⚡ Đồ Điện' : '💧 Đồ Nước' %> · <%= product.category %>
+    </span>
+    <div class="detail-price"><%= product.price.toLocaleString('vi-VN') %><em> đ</em></div>
+    <div class="detail-stock <%= product.stock < 20 ? 'stock-low' : 'stock-ok' %>">
+      <%= product.stock < 20 ? '⚠️' : '✅' %>
+      <%= product.stock < 20 ? `Chỉ còn ${product.stock} sản phẩm` : `Còn hàng (${product.stock} sản phẩm)` %>
+    </div>
+    <div class="detail-desc"><%= product.desc || 'Sản phẩm chất lượng cao, chính hãng, bảo hành 12 tháng.' %></div>
+
+    <!-- Quantity -->
+    <div class="qty-wrap">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <span class="qty-val" id="qty-disp">1</span>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+      <span style="font-size:13px;color:var(--g400)">Tối đa <%= product.stock %> sản phẩm</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="detail-actions">
+      <button class="btn-primary btn-lg" onclick="addToCartDetail('<%= product._id %>', '<%= product.name %>')">🛒 Thêm vào giỏ hàng</button>
+      <button class="btn-secondary btn-lg" onclick="buyNow('<%= product._id %>', '<%= product.name %>')">⚡ Mua ngay</button>
+      <% if (currentUser) { %>
+      <button class="btn-icon" id="fav-btn" style="width:46px;height:46px;font-size:20px"
+        data-id="<%= product._id %>" onclick="toggleFav(this)">
+        <%= isFav ? '❤️' : '🤍' %>
+      </button>
+      <% } %>
+    </div>
+
+    <!-- Meta -->
+    <div class="detail-meta">
+      <div class="meta-row"><span class="meta-label">Hãng sản xuất</span><span class="meta-val"><%= product.brand %></span></div>
+      <div class="meta-row"><span class="meta-label">Danh mục</span><span class="meta-val"><%= product.category %></span></div>
+      <div class="meta-row"><span class="meta-label">Ngày nhập</span><span class="meta-val"><%= new Date(product.createdAt).toLocaleDateString('vi-VN') %></span></div>
+      <div class="meta-row"><span class="meta-label">Tồn kho</span><span class="meta-val"><%= product.stock %> sản phẩm</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Related -->
+<% if (related.length > 0) { %>
+<div class="section" style="padding-top:0">
+  <div class="sec-head"><h2 class="sec-title">Sản phẩm <span>liên quan</span></h2></div>
+  <div class="prod-grid">
+    <% related.forEach(p => { %>
+      <%- include('../partials/product-card', { product: p }) %>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+
+<style>
+.detail-wrap{max-width:1100px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.detail-img{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:6rem}
+.detail-img img{width:100%;height:100%;object-fit:cover}
+.detail-brand{font-size:11px;font-weight:800;color:var(--g400);text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem}
+.detail-name{font-size:1.8rem;font-weight:800;color:var(--g800);line-height:1.2;margin-bottom:.75rem}
+.detail-price{font-size:2.2rem;font-weight:800;color:var(--green);margin-bottom:1rem}
+.detail-price em{font-size:1rem;color:var(--g400);font-style:normal;font-weight:400}
+.detail-stock{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:1.5rem}
+.detail-desc{font-size:14px;color:var(--g600);line-height:1.8;margin-bottom:1.5rem;padding:1rem;background:var(--g100);border-radius:var(--r-sm)}
+.qty-wrap{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.qty-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--g200);background:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.qty-btn:hover{border-color:var(--green);color:var(--green)}
+.qty-val{font-size:16px;font-weight:700;min-width:32px;text-align:center}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap}
+.detail-meta{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--g200)}
+.meta-row{display:flex;gap:.75rem;font-size:13px;margin-bottom:.5rem}
+.meta-label{color:var(--g400);font-weight:600;min-width:100px}
+@media(max-width:768px){.detail-wrap{grid-template-columns:1fr}}
+</style>
+<div id="product-data" data-stock="<%= product.stock %>" style="display:none"></div>
+<script>
+let qty = 1, maxQty = parseInt(document.getElementById('product-data').dataset.stock) || 0;
+function changeQty(d) { qty = Math.max(1, Math.min(maxQty, qty+d)); document.getElementById('qty-disp').textContent = qty; }
+function addToCartDetail(id, name) {
+  fetch('/cart/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({productId:id, qty}) })
+    .then(r=>r.json()).then(d=>{ if(d.ok){showToast(`🛒 Đã thêm "${name}" vào giỏ!`); document.getElementById('cart-count').textContent=d.count;} else showToast(d.message,'error'); });
+}
+function buyNow(id, name) {
+  fetch('/cart/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({productId:id, qty}) })
+    .then(r=>r.json()).then(d=>{ if(d.ok) location.href='/cart'; else showToast(d.message,'error'); });
+}
+</script>

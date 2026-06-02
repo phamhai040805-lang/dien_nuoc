@@ -1,0 +1,66 @@
+<div class="admin-page-header">
+  <h1>🧾 Quản lý đơn hàng</h1>
+</div>
+
+<% if(locals.success==='updated'){ %><div class="alert-success">✅ Đã cập nhật trạng thái đơn hàng!</div><% } %>
+
+<!-- Filter tabs -->
+<div style="display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap">
+  <% [['','Tất cả'],['pending','⏳ Chờ xác nhận'],['confirmed','✅ Đã xác nhận'],['shipping','🚚 Đang giao'],['delivered','📦 Đã giao'],['cancelled','❌ Đã hủy']].forEach(([val,lbl]) => { %>
+    <a href="/admin/orders?status=<%= val %>" class="chip <%= status===val?'active':'' %>"><%= lbl %></a>
+  <% }) %>
+</div>
+
+<div class="tbox">
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Thanh toán</th><th>Ngày đặt</th><th>Trạng thái</th><th>Thao tác</th></tr>
+      </thead>
+      <tbody>
+        <% if(orders.length > 0){ %>
+        <% orders.forEach(o => { %>
+        <tr>
+          <td style="font-weight:800;color:var(--green);font-size:13px">#<%= o._id.toString().slice(-8).toUpperCase() %></td>
+          <td style="font-size:12px">
+            <div style="font-weight:600"><%= o.name %></div>
+            <div style="color:var(--g400)"><%= o.phone %></div>
+            <div style="color:var(--g400)"><%= o.user?.email||'' %></div>
+          </td>
+          <td style="font-size:12px;color:var(--g600)">
+            <%= o.items.length %> sản phẩm<br>
+            <span style="color:var(--g400)"><%= o.items[0]?.name?.slice(0,25) %>...</span>
+          </td>
+          <td style="font-weight:800;color:var(--green);white-space:nowrap"><%= o.total.toLocaleString('vi-VN') %> đ</td>
+          <td style="font-size:12px">
+            <% const pm={cod:'💵 COD',bank:'🏦 Bank',momo:'💜 MoMo'}; %>
+            <%= pm[o.payMethod]||o.payMethod %>
+          </td>
+          <td style="font-size:12px;color:var(--g600)"><%= new Date(o.createdAt).toLocaleDateString('vi-VN') %></td>
+          <td><span class="btag <%= statusClass(o.status) %>"><%= statusLabel(o.status) %></span></td>
+          <td>
+            <form method="POST" action="/admin/orders/<%= o._id %>">
+              <select name="status" class="fsel" style="font-size:11px;padding:5px 8px" onchange="this.form.submit()">
+                <option value="pending"   <%= o.status==='pending'  ?'selected':'' %>>⏳ Chờ xác nhận</option>
+                <option value="confirmed" <%= o.status==='confirmed'?'selected':'' %>>✅ Xác nhận</option>
+                <option value="shipping"  <%= o.status==='shipping' ?'selected':'' %>>🚚 Đang giao</option>
+                <option value="delivered" <%= o.status==='delivered'?'selected':'' %>>📦 Đã giao</option>
+                <option value="cancelled" <%= o.status==='cancelled'?'selected':'' %>>❌ Hủy</option>
+              </select>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+        <% }else{ %>
+        <tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--g400)">Không có đơn hàng nào</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/pagination', { query: { status }, currentPage, totalPages }) %>
+
+<style>
+.alert-success{background:var(--green-pale);color:var(--green);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--green)}
+</style>

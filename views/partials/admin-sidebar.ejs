@@ -1,0 +1,48 @@
+<aside class="admin-sidebar">
+  <div class="sl">Tổng quan</div>
+  <a href="/admin" class="sb <%= title.includes('Dashboard') ? 'on' : '' %>">
+    <span class="si">📊</span> Dashboard
+  </a>
+
+  <div class="sl">Quản lý</div>
+  <a href="/admin/products" class="sb <%= title.includes('sản phẩm') ? 'on' : '' %>">
+    <span class="si">📦</span> Sản phẩm
+  </a>
+  <a href="/admin/banners" class="sb <%= title.includes('Banner') ? 'on' : '' %>">
+    <span class="si">🖼️</span> Banner
+  </a>
+  <a href="/admin/orders" class="sb <%= title.includes('đơn hàng') ? 'on' : '' %>">
+    <span class="si">🧾</span> Đơn hàng
+  </a>
+
+  <div class="sl">Thống kê</div>
+  <a href="/admin/reports" class="sb <%= title.includes('Báo cáo') ? 'on' : '' %>">
+    <span class="si">📈</span> Báo cáo & Thống kê
+  </a>
+
+  <div class="sl" style="margin-top:auto">Danh mục nhanh</div>
+  <div style="padding:0 .5rem">
+    <div class="ct-parent el-p" onclick="toggleSideTree('electric')">
+      <span>⚡</span><span style="flex:1">Đồ Điện</span>
+      <span id="arr-electric" style="font-size:11px;transition:.2s">▶</span>
+    </div>
+    <div class="ct-children" id="ch-electric">
+      <% ELECTRIC_CATS.forEach(cat => { %>
+        <a href="/admin/products?cat=<%= encodeURIComponent(cat) %>" class="ct-child">
+          <span class="ct-dot e"></span><%= cat %>
+        </a>
+      <% }) %>
+    </div>
+    <div class="ct-parent wt-p" onclick="toggleSideTree('water')">
+      <span>💧</span><span style="flex:1">Đồ Nước</span>
+      <span id="arr-water" style="font-size:11px;transition:.2s">▶</span>
+    </div>
+    <div class="ct-children" id="ch-water">
+      <% WATER_CATS.forEach(cat => { %>
+        <a href="/admin/products?cat=<%= encodeURIComponent(cat) %>" class="ct-child">
+          <span class="ct-dot w"></span><%= cat %>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</aside>

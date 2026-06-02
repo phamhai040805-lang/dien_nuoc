@@ -1,0 +1,35 @@
+<div class="prod-card">
+  <a href="/products/<%= product._id %>" style="text-decoration:none;color:inherit">
+    <div class="prod-img-wrap">
+      <span class="prod-type-tag <%= product.type==='electric' ? 'tag-e' : 'tag-w' %>">
+        <%= product.type==='electric' ? 'Điện' : 'Nước' %>
+      </span>
+      <% if (product.image) { %>
+        <img src="<%= product.image %>" alt="<%= product.name %>">
+      <% } else { %>
+        <span class="emo"><%= product.icon || '📦' %></span>
+      <% } %>
+      <% if (locals.currentUser) { %>
+        <button class="btn-icon fav-btn"
+          style="position:absolute;top:8px;right:8px;width:32px;height:32px;font-size:14px;background:rgba(255,255,255,.9)"
+          data-id="<%= product._id %>"
+          onclick="event.preventDefault(); toggleFav(this)">
+          <%= locals.currentUser.favorites && currentUser.favorites.some(f => f.toString() === product._id.toString()) ? '❤️' : '🤍' %>
+        </button>
+      <% } %>
+    </div>
+    <div class="prod-body">
+      <div class="prod-brand-s"><%= product.brand %></div>
+      <div class="prod-name-s"><%= product.name %></div>
+      <div class="prod-price-s"><%= product.price.toLocaleString('vi-VN') %><em> đ</em></div>
+    </div>
+  </a>
+  <div class="prod-body" style="padding-top:0">
+    <div class="prod-foot-s">
+      <span class="prod-stock-s <%= product.stock < 20 ? 'stock-low' : 'stock-ok' %>">
+        <%= product.stock < 20 ? `⚠ Còn ${product.stock}` : `✓ Còn ${product.stock}` %>
+      </span>
+      <button class="btn-cart" data-id="<%= product._id %>" data-name="<%= product.name %>" onclick="addToCart(this)">+</button>
+    </div>
+  </div>
+</div>

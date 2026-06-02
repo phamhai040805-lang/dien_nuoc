@@ -1,0 +1,60 @@
+<%- include('../partials/user-sidebar', { active: 'vouchers' }) %>
+
+<div class="user-content">
+  <div class="card-header"><span class="card-title">🎟️ Voucher của tôi</span></div>
+  <div class="card-body">
+    <% if (vouchers.length > 0) { %>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <% vouchers.forEach(v => { %>
+      <div class="voucher-card">
+        <div class="voucher-left voucher-type-<%= v.type %>">
+          <div style="font-size:1.5rem"><%= v.type==='percent'?'%':v.type==='fixed'?'đ':'🚚' %></div>
+          <div class="voucher-disc"><%= v.discountLabel %></div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px"><%= v.type==='percent'?'Giảm %':v.type==='fixed'?'Giảm tiền':'Freeship' %></div>
+        </div>
+        <div style="width:1px;background:repeating-linear-gradient(to bottom, var(--g200) 0, var(--g200) 6px, transparent 6px, transparent 12px);margin:1rem 0"></div>
+        <div class="voucher-right">
+          <div>
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.35rem">
+              <span style="font-family:monospace;font-size:18px;font-weight:800;letter-spacing:2px;color:var(--green)"><%= v.code %></span>
+              <span class="badge badge-green">✅ Còn hiệu lực</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:var(--g800);margin-bottom:4px"><%= v.name %></div>
+            <div style="font-size:12px;color:var(--g600)"><%= v.desc %><%= v.minOrder>0?` · Đơn tối thiểu ${v.minOrder.toLocaleString('vi-VN')} đ`:'' %></div>
+            <div style="font-size:11px;color:var(--g400);margin-top:.5rem">⏰ Hạn sử dụng: <%= new Date(v.expire).toLocaleDateString('vi-VN') %></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:.75rem">
+            <a href="/cart" class="btn-primary btn-sm">Dùng ngay →</a>
+            <button class="btn-outline btn-sm" onclick="copyCode('<%= v.code %>')">📋 Sao chép</button>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <span class="empty-icon">🎟️</span>
+      <h3>Không có voucher</h3>
+      <p>Bạn chưa có voucher nào. Nhập mã voucher tại trang giỏ hàng để được giảm giá.</p>
+      <a class="btn-primary" href="/cart" style="display:inline-flex;margin-top:.5rem">Đến giỏ hàng</a>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+.voucher-card{background:#fff;border-radius:var(--r-md);box-shadow:var(--sh-sm);display:flex;overflow:hidden;transition:.2s}
+.voucher-card:hover{box-shadow:var(--sh-md)}
+.voucher-left{width:110px;min-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem .75rem;gap:.35rem;color:var(--green)}
+.voucher-type-percent{background:linear-gradient(135deg,#FFF9C4,#FFF3CD)}
+.voucher-type-fixed{background:linear-gradient(135deg,#E0F7FA,#D1ECF1)}
+.voucher-type-ship{background:linear-gradient(135deg,var(--green-pale),#c8f0e0)}
+.voucher-disc{font-size:20px;font-weight:800;color:var(--green)}
+.voucher-right{flex:1;padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between}
+</style>
+<script>
+function copyCode(code){
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  showToast(`📋 Đã sao chép mã "${code}"`);
+}
+</script>

@@ -1,0 +1,160 @@
+<div class="admin-page-header">
+  <div>
+    <h1>🖼️ Quản lý Banner</h1>
+    <p style="font-size:13px;color:var(--g400);margin-top:4px">Banner tự chuyển sau <strong>3 giây</strong>. Chỉ banner <strong style="color:var(--green)">Hiện</strong> mới xuất hiện trang chủ.</p>
+  </div>
+</div>
+
+<% if(locals.success){ %>
+<div class="alert-success">
+  <% if(success==='created'){ %>✅ Đã thêm banner mới!
+  <% }else if(success==='updated'){ %>✅ Đã cập nhật banner!
+  <% }else if(success==='deleted'){ %>🗑️ Đã xóa banner!<% } %>
+</div><% } %>
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:2rem;align-items:start">
+
+  <!-- Banner list -->
+  <div>
+    <% if(banners.length > 0){ %>
+    <div class="banner-admin-grid">
+      <% banners.forEach((b,idx) => { %>
+      <div class="bcard">
+        <div class="bcard-img">
+          <% if(b.image){ %><img src="<%= b.image %>" alt="<%= b.title||'' %>">
+          <% }else{ %><span style="font-size:2.5rem;opacity:.25">🖼️</span><% } %>
+          <span style="position:absolute;top:8px;left:8px;background:<%= b.status===1?'var(--green)':'var(--g400)' %>;color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:50px">
+            <%= b.status===1?'✅ Hiện':'⏸ Ẩn' %>
+          </span>
+          <span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:50px">#<%= idx+1 %></span>
+        </div>
+        <div class="bcard-body">
+          <div class="bcard-title"><%= b.title||'(Không có tiêu đề)' %></div>
+          <div class="bcard-sub"><%= b.sub||'Chưa có mô tả' %></div>
+          <% if(b.cta){ %><span class="badge badge-green">🔘 <%= b.cta %></span><% } %>
+        </div>
+        <div class="bcard-foot">
+          <!-- Edit form toggle -->
+          <button class="be2" onclick="toggleEditForm('<%= b._id %>')">✏️ Sửa</button>
+          <form method="POST" action="/admin/banners/<%= b._id %>/delete" style="display:inline"
+                onsubmit="return confirm('Xóa banner này?')">
+            <button class="bd2">🗑 Xóa</button>
+          </form>
+          <!-- Toggle status -->
+          <form method="POST" action="/admin/banners/<%= b._id %>" style="margin-left:auto;display:inline">
+            <input type="hidden" name="title"  value="<%= b.title %>">
+            <input type="hidden" name="sub"    value="<%= b.sub %>">
+            <input type="hidden" name="cta"    value="<%= b.cta %>">
+            <input type="hidden" name="order"  value="<%= b.order %>">
+            <input type="hidden" name="status" value="<%= b.status===1?0:1 %>">
+            <button style="padding:5px 12px;border-radius:50px;border:none;font-family:'Be Vietnam Pro',sans-serif;font-size:11px;font-weight:700;cursor:pointer;background:<%= b.status===1?'var(--orange-pale)':'var(--green-pale)' %>;color:<%= b.status===1?'var(--orange)':'var(--green)' %>">
+              <%= b.status===1?'⏸ Ẩn':'▶ Hiện' %>
+            </button>
+          </form>
+        </div>
+        <!-- Inline edit form -->
+        <div id="edit-<%= b._id %>" style="display:none;border-top:1px solid var(--g200)">
+          <form method="POST" action="/admin/banners/<%= b._id %>" enctype="multipart/form-data" style="padding:1rem">
+            <div class="form-group">
+              <label class="flbl">Ảnh banner mới</label>
+              <input type="file" name="image" accept="image/*" class="finp" style="padding:6px">
+            </div>
+            <div class="form-group">
+              <label class="flbl">Tiêu đề</label>
+              <input class="finp" name="title" value="<%= b.title %>">
+            </div>
+            <div class="form-group">
+              <label class="flbl">Mô tả ngắn</label>
+              <input class="finp" name="sub" value="<%= b.sub %>">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+              <div class="form-group">
+                <label class="flbl">Nút CTA</label>
+                <input class="finp" name="cta" value="<%= b.cta %>">
+              </div>
+              <div class="form-group">
+                <label class="flbl">Thứ tự</label>
+                <input class="finp" name="order" type="number" value="<%= b.order %>" min="0">
+              </div>
+            </div>
+            <input type="hidden" name="status" value="<%= b.status %>">
+            <div style="display:flex;gap:8px">
+              <button type="submit" class="btn-primary btn-sm">💾 Lưu</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="toggleEditForm('<%= b._id %>')">Hủy</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% }else{ %>
+    <div class="empty-state">
+      <span class="empty-icon">🖼️</span>
+      <h3>Chưa có banner</h3>
+      <p>Thêm banner đầu tiên để hiển thị trên trang chủ.</p>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Add banner form -->
+  <div class="card card-pad" style="position:sticky;top:80px">
+    <div style="font-size:15px;font-weight:800;color:var(--g800);margin-bottom:1.25rem">➕ Thêm banner mới</div>
+    <form method="POST" action="/admin/banners" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="flbl">Ảnh banner *</label>
+        <div class="img-upload-area" onclick="document.getElementById('b-img').click()">
+          <img id="b-preview" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:var(--r-sm)">
+          <div id="b-hint" style="color:var(--g400);font-size:13px;text-align:center">
+            <strong style="display:block;font-size:2rem;margin-bottom:4px">🖼️</strong>Nhấn để chọn ảnh<br><small>1920×520px – tối đa 8MB</small>
+          </div>
+          <input type="file" id="b-img" name="image" accept="image/*" style="display:none" onchange="previewBanner(event)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="flbl">Tiêu đề</label>
+        <input class="finp" name="title" placeholder="VD: Khuyến mãi tháng 12">
+      </div>
+      <div class="form-group">
+        <label class="flbl">Mô tả ngắn</label>
+        <input class="finp" name="sub" placeholder="VD: Giảm 20% toàn bộ đồ điện">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="form-group">
+          <label class="flbl">Nút CTA</label>
+          <input class="finp" name="cta" placeholder="Mua ngay">
+        </div>
+        <div class="form-group">
+          <label class="flbl">Thứ tự</label>
+          <input class="finp" name="order" type="number" value="0" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="flbl">Trạng thái</label>
+        <select class="fsel2" name="status">
+          <option value="1">✅ Hiện</option>
+          <option value="0">⏸ Ẩn</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">💾 Thêm banner</button>
+    </form>
+  </div>
+</div>
+
+<style>
+.alert-success{background:var(--green-pale);color:var(--green);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--green)}
+.img-upload-area{border:2px dashed var(--g300);border-radius:var(--r-md);padding:1.25rem;text-align:center;cursor:pointer;transition:.2s;background:var(--g100)}
+.img-upload-area:hover{border-color:var(--green);background:var(--green-pale)}
+</style>
+<script>
+function previewBanner(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{
+    const prev=document.getElementById('b-preview'),hint=document.getElementById('b-hint');
+    prev.src=ev.target.result;prev.style.display='block';hint.style.display='none';
+  };r.readAsDataURL(f);
+}
+function toggleEditForm(id){
+  const el=document.getElementById('edit-'+id);
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+</script>

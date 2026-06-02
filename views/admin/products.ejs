@@ -1,0 +1,83 @@
+<div class="admin-page-header">
+  <h1>📦 Quản lý sản phẩm</h1>
+  <a href="/admin/products/new" class="btn-primary">➕ Thêm sản phẩm</a>
+</div>
+
+<% if(locals.success){ %>
+<div class="alert-success">
+  <% if(success==='created') { %>✅ Đã thêm sản phẩm mới thành công!
+  <% } else if(success==='updated') { %>✅ Đã cập nhật sản phẩm thành công!
+  <% } else if(success==='deleted') { %>🗑️ Đã xóa sản phẩm thành công!
+  <% } %>
+</div>
+<% } %>
+
+<div class="tbox">
+  <div class="thead2">
+    <span class="ttitle">Danh sách sản phẩm (<%= totalItems %>)</span>
+    <form method="GET" action="/admin/products" style="display:flex;gap:.75rem;flex:1;flex-wrap:wrap">
+      <div class="sbox2"><span style="color:var(--g400)">🔍</span>
+        <input type="text" name="q" value="<%= q %>" placeholder="Tìm tên, hãng..." oninput="debounceSubmit(this)">
+      </div>
+      <select name="cat" class="fsel" onchange="this.form.submit()">
+        <option value="">Tất cả danh mục</option>
+        <% allCats.forEach(c => { %><option value="<%= c %>" <%= cat===c?'selected':'' %>><%= c %></option><% }) %>
+      </select>
+      <input type="hidden" name="page" value="1">
+    </form>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Ảnh</th><th>Tên sản phẩm</th><th>Hãng SX</th><th>Danh mục</th><th>Giá (đ)</th><th>Tồn kho</th><th>Ngày nhập</th><th>Thao tác</th></tr>
+      </thead>
+      <tbody>
+        <% if(products.length > 0){ %>
+        <% products.forEach((p, i) => { %>
+        <tr>
+          <td style="color:var(--g400);font-size:11px"><%= (currentPage-1)*15 + i + 1 %></td>
+          <td>
+            <% if(p.image){ %>
+              <img src="<%= p.image %>" style="width:44px;height:44px;object-fit:cover;border-radius:8px">
+            <% } else { %>
+              <div style="width:44px;height:44px;background:var(--g100);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px"><%= p.icon||'📦' %></div>
+            <% } %>
+          </td>
+          <td>
+            <strong><%= p.name %></strong>
+            <div style="font-size:11px;color:var(--g400);margin-top:2px"><%= p.desc?.slice(0,50) %>...</div>
+          </td>
+          <td><%= p.brand %></td>
+          <td><span class="btag <%= p.type==='electric'?'badge-electric':'badge-water' %>"><%= p.category %></span></td>
+          <td style="font-weight:800;color:var(--green);white-space:nowrap"><%= p.price.toLocaleString('vi-VN') %> đ</td>
+          <td><span class="btag <%= p.stock<20?'blow':'bok' %>"><%= p.stock %></span></td>
+          <td style="font-size:12px;color:var(--g600)"><%= new Date(p.createdAt).toLocaleDateString('vi-VN') %></td>
+          <td>
+            <div class="tda">
+              <a href="/admin/products/<%= p._id %>/edit" class="be2">✏️ Sửa</a>
+              <form method="POST" action="/admin/products/<%= p._id %>/delete" style="display:inline"
+                onsubmit="return confirm('Xóa sản phẩm \"<%= p.name %>\"?')">
+                <button class="bd2">🗑 Xóa</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+        <% } else { %>
+        <tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--g400)">
+          Không tìm thấy sản phẩm nào. <a href="/admin/products/new" style="color:var(--green)">Thêm sản phẩm mới</a>
+        </td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { query: { q, cat }, currentPage, totalPages }) %>
+
+<style>
+.alert-success{background:var(--green-pale);color:var(--green);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--green)}
+</style>
+<script>
+let debounceT;
+function debounceSubmit(inp){ clearTimeout(debounceT); debounceT=setTimeout(()=>inp.form.submit(),500); }
+</script>

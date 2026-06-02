@@ -1,0 +1,44 @@
+<%- include('../partials/user-sidebar', { active: 'favorites' }) %>
+
+<div class="user-content">
+  <div class="card-header">
+    <span class="card-title">❤️ Sản phẩm yêu thích</span>
+    <span style="font-size:13px;color:var(--g400)"><%= favorites.length %> sản phẩm</span>
+  </div>
+  <div class="card-body">
+    <% if (favorites.length > 0) { %>
+    <div class="prod-grid">
+      <% favorites.forEach(product => { %>
+      <div class="prod-card">
+        <a href="/products/<%= product._id %>" style="text-decoration:none;color:inherit">
+          <div class="prod-img-wrap">
+            <span class="prod-type-tag <%= product.type==='electric'?'tag-e':'tag-w' %>"><%= product.type==='electric'?'Điện':'Nước' %></span>
+            <% if(product.image){ %><img src="<%= product.image %>" alt="<%= product.name %>"><% } else { %><span class="emo"><%= product.icon||'📦' %></span><% } %>
+            <button class="btn-icon" style="position:absolute;top:8px;right:8px;width:32px;height:32px;font-size:14px;background:rgba(255,255,255,.9)"
+              data-id="<%= product._id %>" onclick="event.preventDefault();toggleFav(this)">❤️</button>
+          </div>
+          <div class="prod-body">
+            <div class="prod-brand-s"><%= product.brand %></div>
+            <div class="prod-name-s"><%= product.name %></div>
+            <div class="prod-price-s"><%= product.price.toLocaleString('vi-VN') %><em> đ</em></div>
+          </div>
+        </a>
+        <div class="prod-body" style="padding-top:0">
+          <div class="prod-foot-s">
+            <span class="prod-stock-s <%= product.stock<20?'stock-low':'stock-ok' %>"><%= product.stock<20?`⚠ Còn ${product.stock}`:`✓ Còn ${product.stock}` %></span>
+            <button class="btn-cart" data-id="<%= product._id %>" data-name="<%= product.name %>" onclick="addToCart(this)">+</button>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <span class="empty-icon">💔</span>
+      <h3>Chưa có sản phẩm yêu thích</h3>
+      <p>Nhấn ❤️ trên sản phẩm để thêm vào danh sách yêu thích.</p>
+      <a class="btn-primary" href="/products" style="display:inline-flex;margin-top:.5rem">Khám phá sản phẩm</a>
+    </div>
+    <% } %>
+  </div>
+</div>

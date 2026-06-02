@@ -1,0 +1,72 @@
+<%- include('../partials/user-sidebar', { active: 'profile' }) %>
+
+<div class="user-content">
+  <div class="card-header"><span class="card-title">✏️ Thông tin cá nhân</span></div>
+  <div class="card-body">
+
+    <!-- Avatar -->
+    <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--g200)">
+      <div style="position:relative">
+        <div class="avatar-circle" style="width:80px;height:80px;font-size:2rem;overflow:hidden">
+          <% if(user.avatar){ %><img src="<%= user.avatar %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+          <% } else { %><%= user.name[0].toUpperCase() %><% } %>
+        </div>
+        <label style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;border:2px solid #fff;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center" for="avatar-file">✏️</label>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--g800)"><%= user.name %></div>
+        <div style="font-size:13px;color:var(--g400)"><%= user.email %></div>
+        <div style="margin-top:.5rem"><span class="badge badge-green">✅ Tài khoản hoạt động</span></div>
+      </div>
+    </div>
+
+    <% if (locals.success) { %><div style="background:var(--green-pale);color:var(--green);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--green)">✅ <%= success %></div><% } %>
+    <% if (locals.error)   { %><div style="background:var(--orange-pale);color:var(--orange);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--orange)"><%= error %></div><% } %>
+
+    <!-- Profile form -->
+    <form method="POST" action="/user/profile" enctype="multipart/form-data">
+      <input type="file" id="avatar-file" name="avatar" accept="image/*" style="display:none" onchange="this.form.submit()">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Họ và tên</label>
+          <input class="form-input" name="name" value="<%= user.name %>" placeholder="Nguyễn Văn A">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại</label>
+          <input class="form-input" name="phone" value="<%= user.phone || '' %>" placeholder="0901234567">
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label">Địa chỉ giao hàng mặc định</label>
+          <div class="input-icon-wrap"><span class="input-icon">📍</span>
+            <input class="form-input" name="address" value="<%= user.address || '' %>" placeholder="Số nhà, đường, phường, quận, tỉnh/thành phố">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:1rem">
+        <button type="submit" class="btn-primary">💾 Lưu thay đổi</button>
+      </div>
+    </form>
+
+    <!-- Change password -->
+    <div style="margin-top:2rem;padding-top:2rem;border-top:1px solid var(--g200)">
+      <div style="font-size:15px;font-weight:700;color:var(--g800);margin-bottom:1rem">🔒 Đổi mật khẩu</div>
+      <form method="POST" action="/user/change-password">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label class="form-label">Mật khẩu hiện tại</label>
+            <input class="form-input" name="oldPassword" type="password" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mật khẩu mới</label>
+            <input class="form-input" name="newPassword" type="password" placeholder="••••••••" minlength="6">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Xác nhận mật khẩu</label>
+            <input class="form-input" name="newPassword2" type="password" placeholder="••••••••">
+          </div>
+        </div>
+        <button type="submit" class="btn-secondary btn-sm">🔐 Đổi mật khẩu</button>
+      </form>
+    </div>
+  </div>
+</div>

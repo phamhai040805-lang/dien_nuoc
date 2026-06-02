@@ -1,0 +1,67 @@
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a><span class="breadcrumb-sep">›</span><span>Sản phẩm</span>
+    </div>
+    <h1>Tất cả sản phẩm</h1>
+    <p>Khám phá toàn bộ vật tư điện & nước chất lượng cao</p>
+  </div>
+</div>
+
+<div class="pp-wrap">
+  <!-- Toolbar -->
+  <form method="GET" action="/products" class="pp-toolbar" id="filter-form">
+    <div class="sbox-sm">
+      <span style="color:var(--g400)">🔍</span>
+      <input type="text" name="q" value="<%= q %>" placeholder="Tìm sản phẩm..." oninput="debounceSubmit()">
+    </div>
+    <select name="sort" class="fsel" onchange="this.form.submit()">
+      <option value=""      <%= sort===''     ?'selected':'' %>>Sắp xếp mặc định</option>
+      <option value="pa"    <%= sort==='pa'   ?'selected':'' %>>Giá: Thấp → Cao</option>
+      <option value="pd"    <%= sort==='pd'   ?'selected':'' %>>Giá: Cao → Thấp</option>
+      <option value="n"     <%= sort==='n'    ?'selected':'' %>>Tên A–Z</option>
+      <option value="stock" <%= sort==='stock'?'selected':'' %>>Tồn kho nhiều nhất</option>
+    </select>
+    <span class="pp-count"><%= totalItems %> sản phẩm</span>
+  </form>
+
+  <!-- Filter chips -->
+  <div class="filter-chips">
+    <a href="/products?sort=<%= sort %>&q=<%= q %>"
+       class="chip <%= type==='' ? 'active' : '' %>">Tất cả</a>
+    <span class="chip-label">⚡</span>
+    <% ELECTRIC_CATS.forEach(cat => { %>
+      <a href="/products/category/<%= CAT_SLUG[cat] %>" class="chip"><%= cat %></a>
+    <% }) %>
+    <span class="chip-label">💧</span>
+    <% WATER_CATS.forEach(cat => { %>
+      <a href="/products/category/<%= CAT_SLUG[cat] %>" class="chip"><%= cat %></a>
+    <% }) %>
+  </div>
+
+  <!-- Grid -->
+  <% if (products.length > 0) { %>
+  <div class="prod-grid">
+    <% products.forEach(product => { %>
+      <%- include('../partials/product-card', { product }) %>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <div class="empty-state">
+    <span class="empty-icon">😔</span>
+    <h3>Không tìm thấy sản phẩm</h3>
+    <p>Thử tìm với từ khóa khác hoặc xóa bộ lọc.</p>
+    <a class="btn-primary" href="/products" style="display:inline-flex;margin-top:.5rem">Xem tất cả</a>
+  </div>
+  <% } %>
+
+  <%- include('../partials/pagination', { query: { q, sort, type }, currentPage, totalPages }) %>
+</div>
+
+<script>
+let debounceT;
+function debounceSubmit() {
+  clearTimeout(debounceT);
+  debounceT = setTimeout(() => document.getElementById('filter-form').submit(), 500);
+}
+</script>

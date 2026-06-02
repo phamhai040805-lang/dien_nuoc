@@ -1,0 +1,75 @@
+<div class="admin-page-header">
+  <h1>📈 Báo cáo & Thống kê</h1>
+</div>
+
+<!-- Stats cards -->
+<div class="stats-grid">
+  <div class="scard"><div class="scard-lbl">Tổng số sản phẩm</div><div class="scard-val g"><%= stats.count %></div></div>
+  <div class="scard"><div class="scard-lbl">Tổng giá trị kho</div><div class="scard-val g" style="font-size:15px"><%= stats.total.toLocaleString('vi-VN') %> đ</div></div>
+  <div class="scard"><div class="scard-lbl">Giá cao nhất</div><div class="scard-val o" style="font-size:15px"><%= stats.maxPrice.toLocaleString('vi-VN') %> đ</div></div>
+  <div class="scard"><div class="scard-lbl">Giá thấp nhất</div><div class="scard-val" style="font-size:15px"><%= stats.minPrice.toLocaleString('vi-VN') %> đ</div></div>
+  <div class="scard"><div class="scard-lbl">Giá trung bình</div><div class="scard-val" style="font-size:15px"><%= stats.avgPrice.toLocaleString('vi-VN') %> đ</div></div>
+  <div class="scard"><div class="scard-lbl">Tổng tồn kho</div><div class="scard-val g"><%= stats.stock.toLocaleString() %></div><div class="scard-sub">đơn vị sản phẩm</div></div>
+</div>
+
+<!-- Chart tabs -->
+<div class="rtabs">
+  <button class="rtab on" onclick="switchTab('month',this)">📆 Theo tháng</button>
+  <button class="rtab" onclick="switchTab('cat',this)">🏷️ Theo danh mục</button>
+</div>
+
+<!-- Monthly chart -->
+<div id="tab-month" class="cbox">
+  <div class="ctitle">📆 Số đơn hàng theo tháng – Năm <%= new Date().getFullYear() %></div>
+  <div class="barchart" id="chart-month"></div>
+</div>
+
+<!-- Category chart -->
+<div id="tab-cat" class="cbox" style="display:none">
+  <div class="ctitle">🏷️ Số sản phẩm theo danh mục</div>
+  <div class="barchart" id="chart-cat"></div>
+</div>
+
+<script>
+const byMonth = <%- byMonth %>;
+const byCat   = <%- byCat %>;
+
+// Render monthly chart
+function renderMonthChart(){
+  const months=Array.from({length:12},(_,i)=>({month:i+1,count:0,revenue:0}));
+  byMonth.forEach(d=>{const m=months.find(x=>x.month===d._id);if(m){m.count=d.count;m.revenue=d.revenue;}});
+  const maxCount=Math.max(...months.map(m=>m.count),1);
+  document.getElementById('chart-month').innerHTML=months.map(m=>`
+    <div class="bwrap">
+      <div class="bar" style="height:${Math.round(m.count/maxCount*140)}px;background:var(--green-pale);border-top:3px solid var(--green);cursor:pointer" title="${m.count} đơn">
+        <span class="bval">${m.count||''}</span>
+      </div>
+      <span class="blbl">T${m.month}</span>
+    </div>`).join('');
+}
+
+// Render category chart
+function renderCatChart(){
+  const maxCount=Math.max(...byCat.map(c=>c.count),1);
+  const ELECTRIC=['Đèn chiếu sáng','Thiết bị điện gia dụng','Dây & ổ cắm điện','Aptomat & cầu dao','Quạt điện'];
+  document.getElementById('chart-cat').innerHTML=byCat.map(c=>{
+    const isE=ELECTRIC.includes(c._id);
+    return`<div class="bwrap">
+      <div class="bar" style="height:${Math.round(c.count/maxCount*140)}px;background:${isE?'#FFF3CD':'#D1ECF1'};border-top:3px solid ${isE?'#c79a00':'#0C5460'}" title="${c._id}: ${c.count} SP">
+        <span class="bval" style="color:${isE?'#856404':'#0C5460'}">${c.count||''}</span>
+      </div>
+      <span class="blbl" style="font-size:9px" title="${c._id}">${c._id.split(' ')[0]}</span>
+    </div>`;
+  }).join('');
+}
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.rtab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tab-month').style.display = tab==='month'?'block':'none';
+  document.getElementById('tab-cat').style.display   = tab==='cat'?'block':'none';
+}
+
+renderMonthChart();
+renderCatChart();
+</script>

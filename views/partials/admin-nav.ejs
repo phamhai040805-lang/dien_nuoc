@@ -1,0 +1,16 @@
+<nav class="admin-nav">
+  <div class="admin-nav-inner">
+    <a class="brand" href="/admin">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-name">ĐiệnNước Pro</div>
+        <div class="brand-sub">Quản trị hệ thống</div>
+      </div>
+    </a>
+    <div style="display:flex;align-items:center;gap:1rem;margin-left:auto">
+      <a href="/" target="_blank" class="btn-outline btn-sm">🏠 Xem trang chủ</a>
+      <span style="font-size:13px;color:var(--g400)">Xin chào, <strong style="color:var(--g800)"><%= currentUser?.name || 'Admin' %></strong></span>
+      <a href="/auth/logout" class="btn-danger btn-sm">🚪 Đăng xuất</a>
+    </div>
+  </div>
+</nav>

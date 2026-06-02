@@ -1,0 +1,36 @@
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand-icon" style="width:42px;height:42px;font-size:20px">⚡</div>
+      <div class="brand-name" style="font-size:20px">ĐiệnNước Pro</div>
+    </div>
+    <h1 class="auth-title">Chào mừng trở lại!</h1>
+    <p class="auth-sub">Đăng nhập để quản lý đơn hàng và nhận ưu đãi độc quyền.</p>
+    <% if (locals.error) { %><div class="auth-err"><%= error %></div><% } %>
+    <form method="POST" action="/auth/login">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="input-icon-wrap"><span class="input-icon">📧</span>
+          <input class="form-input" name="email" type="email" placeholder="email@gmail.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <div class="input-icon-wrap"><span class="input-icon">🔒</span>
+          <input class="form-input" name="password" id="inp-pwd" type="password" placeholder="Nhập mật khẩu..." required>
+          <span class="input-suffix" onclick="togglePwd('inp-pwd',this)">👁️</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+          <input type="checkbox" style="accent-color:var(--green)"> Ghi nhớ đăng nhập
+        </label>
+        <a href="/auth/forgot-password" class="auth-link" style="font-size:13px">Quên mật khẩu?</a>
+      </div>
+      <button type="submit" class="btn-primary btn-full">🔑 Đăng nhập</button>
+    </form>
+    <div class="auth-footer">Chưa có tài khoản? <a href="/auth/register" class="auth-link">Đăng ký ngay</a></div>
+  </div>
+</div>
+<style>.auth-err{background:var(--orange-pale);color:var(--orange);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--orange)}</style>
+<script>function togglePwd(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁️':'🙈';}</script>

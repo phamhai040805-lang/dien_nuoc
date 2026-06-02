@@ -1,0 +1,42 @@
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a><span class="breadcrumb-sep">›</span>
+      <a href="/products">Sản phẩm</a><span class="breadcrumb-sep">›</span>
+      <span><%= catName %></span>
+    </div>
+    <h1><%= CAT_ICON[catName] || '📦' %> <%= catName %></h1>
+    <p><%= ELECTRIC_CATS.includes(catName) ? '⚡ Đồ Điện' : '💧 Đồ Nước' %> · Hàng chính hãng, bảo hành 12 tháng</p>
+  </div>
+</div>
+
+<div class="pp-wrap">
+  <form method="GET" action="/products/category/<%= slug %>" class="pp-toolbar">
+    <div class="sbox-sm">
+      <span style="color:var(--g400)">🔍</span>
+      <input type="text" name="q" value="<%= q %>" placeholder="Tìm trong danh mục...">
+    </div>
+    <select name="sort" class="fsel" onchange="this.form.submit()">
+      <option value=""   <%= sort===''  ?'selected':'' %>>Sắp xếp</option>
+      <option value="pa" <%= sort==='pa'?'selected':'' %>>Giá thấp → cao</option>
+      <option value="pd" <%= sort==='pd'?'selected':'' %>>Giá cao → thấp</option>
+      <option value="n"  <%= sort==='n' ?'selected':'' %>>Tên A–Z</option>
+    </select>
+    <span class="pp-count"><%= products.length %> sản phẩm</span>
+    <button type="submit" class="btn-primary btn-sm">Lọc</button>
+  </form>
+
+  <% if (products.length > 0) { %>
+  <div class="prod-grid">
+    <% products.forEach(product => { %>
+      <%- include('../partials/product-card', { product }) %>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <div class="empty-state">
+    <span class="empty-icon">📦</span>
+    <h3>Chưa có sản phẩm trong danh mục này</h3>
+    <a class="btn-primary" href="/products" style="display:inline-flex;margin-top:.5rem">Xem tất cả sản phẩm</a>
+  </div>
+  <% } %>
+</div>

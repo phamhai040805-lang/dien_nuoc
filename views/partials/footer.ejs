@@ -1,0 +1,35 @@
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">
+        <div class="brand-icon" style="width:36px;height:36px;font-size:17px">⚡</div>
+        <div class="brand-name">ĐiệnNước Pro</div>
+      </div>
+      <p>Chuyên cung cấp thiết bị điện gia dụng & hệ thống nước sạch chất lượng cao cho công trình và gia đình toàn quốc.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Sản phẩm</h4>
+      <% ELECTRIC_CATS.slice(0,3).forEach(cat => { %>
+        <a href="/products/category/<%= CAT_SLUG[cat] %>"><%= cat %></a>
+      <% }) %>
+      <a href="/products">Tất cả sản phẩm</a>
+    </div>
+    <div class="footer-col">
+      <h4>Tài khoản</h4>
+      <a href="/user/profile">Hồ sơ cá nhân</a>
+      <a href="/user/orders">Đơn hàng của tôi</a>
+      <a href="/user/favorites">Sản phẩm yêu thích</a>
+      <a href="/user/vouchers">Voucher của tôi</a>
+    </div>
+    <div class="footer-col">
+      <h4>Hỗ trợ</h4>
+      <a href="#">Chính sách bảo hành</a>
+      <a href="#">Hướng dẫn mua hàng</a>
+      <a href="#">Chính sách đổi trả</a>
+      <a href="#">Liên hệ</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    Bản quyền © 2024 <span>ĐiệnNước Pro</span> – Vật tư điện nước chất lượng cao tại Hà Nội
+  </div>
+</footer>

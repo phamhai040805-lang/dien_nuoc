@@ -1,0 +1,76 @@
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-name">ĐiệnNước Pro</div>
+        <div class="brand-sub">Vật tư chất lượng cao</div>
+      </div>
+    </a>
+
+    <div class="nav-menu">
+      <div class="nav-item">
+        <a class="nav-link <%= locals.title && title.includes('Trang chủ') ? 'active' : '' %>" href="/">Trang chủ</a>
+      </div>
+
+      <!-- Đồ Điện dropdown -->
+      <div class="nav-item">
+        <button class="nav-link">Đồ Điện <span class="arrow">&#8964;</span></button>
+        <div class="dropdown">
+          <div class="dropdown-header">⚡ Đồ Điện</div>
+          <% ELECTRIC_CATS.forEach(cat => { %>
+            <a href="/products/category/<%= CAT_SLUG[cat] %>"><%= CAT_ICON[cat] %> <%= cat %></a>
+          <% }) %>
+          <div class="dd-divider"></div>
+          <a href="/products?type=electric" style="font-weight:700;color:var(--green)">Xem tất cả đồ điện →</a>
+        </div>
+      </div>
+
+      <!-- Đồ Nước dropdown -->
+      <div class="nav-item">
+        <button class="nav-link">Đồ Nước <span class="arrow">&#8964;</span></button>
+        <div class="dropdown">
+          <div class="dropdown-header">💧 Đồ Nước</div>
+          <% WATER_CATS.forEach(cat => { %>
+            <a href="/products/category/<%= CAT_SLUG[cat] %>"><%= CAT_ICON[cat] %> <%= cat %></a>
+          <% }) %>
+          <div class="dd-divider"></div>
+          <a href="/products?type=water" style="font-weight:700;color:#0C5460">Xem tất cả đồ nước →</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <a class="nav-link" href="/products">Tất cả sản phẩm</a>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button class="nav-icon-btn" onclick="toggleSearch()" title="Tìm kiếm">🔍</button>
+
+      <% if (currentUser) { %>
+        <div class="nav-item" style="height:var(--nav-h)">
+          <button class="nav-icon-btn">👤</button>
+          <div class="dropdown" style="right:0;left:auto;min-width:180px">
+            <div class="dropdown-header">Xin chào, <%= currentUser.name.split(' ').pop() %>!</div>
+            <a href="/user/profile">👤 Hồ sơ cá nhân</a>
+            <a href="/user/orders">📦 Đơn hàng của tôi</a>
+            <a href="/user/favorites">❤️ Yêu thích</a>
+            <a href="/user/vouchers">🎟️ Voucher</a>
+            <% if (isAdmin) { %>
+              <div class="dd-divider"></div>
+              <a href="/admin" style="color:var(--green);font-weight:700">⚙️ Quản trị Admin</a>
+            <% } %>
+            <div class="dd-divider"></div>
+            <a href="/auth/logout" style="color:var(--orange)">🚪 Đăng xuất</a>
+          </div>
+        </div>
+      <% } else { %>
+        <a class="nav-icon-btn" href="/auth/login" title="Đăng nhập">👤</a>
+      <% } %>
+
+      <a class="nav-icon-btn" href="/cart" title="Giỏ hàng">
+        🛒<span class="cart-badge" id="cart-count"><%= locals.cartCount || 0 %></span>
+      </a>
+    </div>
+  </div>
+</nav>

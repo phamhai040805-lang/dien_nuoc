@@ -1,0 +1,96 @@
+<div class="admin-page-header">
+  <h1><%= product ? '✏️ Sửa sản phẩm' : '➕ Thêm sản phẩm mới' %></h1>
+  <a href="/admin/products" class="btn-outline">← Quay lại</a>
+</div>
+
+<% if(locals.error){ %><div class="alert-error"><%= error %></div><% } %>
+
+<form method="POST" action="<%= product ? `/admin/products/${product._id}` : '/admin/products' %>"
+      enctype="multipart/form-data" class="admin-form">
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:2rem;align-items:start">
+
+    <!-- Image upload -->
+    <div class="card card-pad">
+      <div class="flbl" style="margin-bottom:.75rem">Ảnh sản phẩm</div>
+      <div class="img-upload-area" id="img-area" onclick="document.getElementById('img-file').click()">
+        <% if(product && product.image){ %>
+          <img id="img-preview" src="<%= product.image %>" style="width:100%;max-height:200px;object-fit:contain;border-radius:var(--r-sm)">
+          <div id="img-hint" style="display:none;color:var(--g400);font-size:13px;text-align:center">
+            <strong style="display:block;font-size:2rem;margin-bottom:4px">📷</strong>Nhấn để thay ảnh
+          </div>
+        <% } else { %>
+          <img id="img-preview" style="display:none;width:100%;max-height:200px;object-fit:contain;border-radius:var(--r-sm)">
+          <div id="img-hint" style="color:var(--g400);font-size:13px;text-align:center">
+            <strong style="display:block;font-size:2rem;margin-bottom:4px">📷</strong>Nhấn để chọn ảnh<br><small>JPG, PNG – tối đa 5MB</small>
+          </div>
+        <% } %>
+        <input type="file" id="img-file" name="image" accept="image/*" style="display:none" onchange="previewImg(event)">
+      </div>
+      <div style="margin-top:1rem">
+        <label class="flbl">Icon (nếu không có ảnh)</label>
+        <input class="finp" name="icon" value="<%= product?.icon||'📦' %>" placeholder="💡 🚿 ⚙️" style="margin-top:6px">
+      </div>
+    </div>
+
+    <!-- Fields -->
+    <div class="card card-pad">
+      <div class="fgrid">
+        <div class="fg full">
+          <label class="flbl">Tên sản phẩm *</label>
+          <input class="finp" name="name" value="<%= product?.name||'' %>" placeholder="VD: Đèn LED Bulb 12W" required>
+        </div>
+        <div class="fg">
+          <label class="flbl">Hãng / Nhãn hiệu *</label>
+          <input class="finp" name="brand" value="<%= product?.brand||'' %>" placeholder="VD: Điện Quang" required>
+        </div>
+        <div class="fg">
+          <label class="flbl">Danh mục *</label>
+          <select class="fsel2" name="category" required>
+            <optgroup label="⚡ Đồ Điện">
+              <% electricCats.forEach(c => { %>
+                <option value="<%= c %>" <%= product?.category===c?'selected':'' %>><%= c %></option>
+              <% }) %>
+            </optgroup>
+            <optgroup label="💧 Đồ Nước">
+              <% waterCats.forEach(c => { %>
+                <option value="<%= c %>" <%= product?.category===c?'selected':'' %>><%= c %></option>
+              <% }) %>
+            </optgroup>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flbl">Giá bán (VNĐ) *</label>
+          <input class="finp" name="price" type="number" value="<%= product?.price||'' %>" placeholder="150000" min="0" required>
+        </div>
+        <div class="fg">
+          <label class="flbl">Số lượng tồn kho *</label>
+          <input class="finp" name="stock" type="number" value="<%= product?.stock||'' %>" placeholder="50" min="0" required>
+        </div>
+        <div class="fg full">
+          <label class="flbl">Mô tả sản phẩm</label>
+          <textarea class="ftxa" name="desc" placeholder="Mô tả chi tiết sản phẩm..."><%= product?.desc||'' %></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:1rem">
+        <button type="submit" class="btn-primary">💾 <%= product ? 'Cập nhật' : 'Thêm sản phẩm' %></button>
+        <a href="/admin/products" class="btn-secondary">Hủy</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<style>
+.alert-error{background:var(--orange-pale);color:var(--orange);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--orange)}
+.img-upload-area{border:2px dashed var(--g300);border-radius:var(--r-md);padding:1.5rem;text-align:center;cursor:pointer;transition:.2s;background:var(--g100)}
+.img-upload-area:hover{border-color:var(--green);background:var(--green-pale)}
+</style>
+<script>
+function previewImg(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{const prev=document.getElementById('img-preview'),hint=document.getElementById('img-hint');
+    prev.src=ev.target.result;prev.style.display='block';if(hint)hint.style.display='none';};
+  r.readAsDataURL(f);
+}
+</script>

@@ -1,0 +1,102 @@
+<%- include('../partials/user-sidebar', { active: 'orders' }) %>
+
+<div class="user-content">
+  <div class="card-header">
+    <span class="card-title">🧾 Chi tiết đơn hàng</span>
+    <a href="/user/orders" class="btn-outline btn-sm">← Quay lại</a>
+  </div>
+  <div class="card-body">
+
+    <!-- Order header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--g200)">
+      <div>
+        <div style="font-size:18px;font-weight:800;color:var(--g800)">#<%= order._id.toString().slice(-8).toUpperCase() %></div>
+        <div style="font-size:13px;color:var(--g400);margin-top:2px">Ngày đặt: <%= new Date(order.createdAt).toLocaleDateString('vi-VN') %></div>
+      </div>
+      <span class="badge <%= statusClass(order.status) %>" style="font-size:13px;padding:6px 16px"><%= statusLabel(order.status) %></span>
+    </div>
+
+    <!-- Timeline -->
+    <% if (order.status !== 'cancelled') { %>
+    <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--g200)">
+      <div style="font-size:14px;font-weight:800;color:var(--g800);margin-bottom:1rem">📍 Trạng thái đơn hàng</div>
+      <div class="tl-wrap">
+        <% const steps=[['pending','📝','Chờ xác nhận'],['confirmed','✅','Đã xác nhận'],['shipping','🚚','Đang vận chuyển'],['delivered','📦','Giao hàng thành công']];
+           const curIdx=steps.findIndex(s=>s[0]===order.status); %>
+        <% steps.forEach(([val,icon,label],i) => { %>
+        <div class="tl-item <%= i<curIdx?'done':'' %> <%= i===curIdx?'active':'' %>">
+          <div class="tl-dot"><%= i<curIdx ? '✓' : icon %></div>
+          <div class="tl-info"><strong><%= label %></strong><span><%= i<=curIdx ? new Date(order.createdAt).toLocaleDateString('vi-VN') : '—' %></span></div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Items -->
+    <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--g200)">
+      <div style="font-size:14px;font-weight:800;color:var(--g800);margin-bottom:1rem">🛍️ Sản phẩm đã đặt</div>
+      <% order.items.forEach(item => { %>
+      <div style="display:flex;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--g200)">
+        <div style="width:56px;height:56px;background:var(--g100);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;overflow:hidden">
+          <% if(item.image){ %><img src="<%= item.image %>" style="width:100%;height:100%;object-fit:cover"><% } else { %><%= item.icon||'📦' %><% } %>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700;color:var(--g800)"><%= item.name %></div>
+          <div style="font-size:12px;color:var(--g400)">Đơn giá: <%= item.price.toLocaleString('vi-VN') %> đ × <%= item.qty %></div>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:var(--green)"><%= (item.price*item.qty).toLocaleString('vi-VN') %> đ</div>
+      </div>
+      <% }) %>
+      <div style="display:flex;justify-content:flex-end;gap:2rem;padding-top:1rem">
+        <div style="text-align:right">
+          <div style="font-size:13px;color:var(--g600);margin-bottom:.25rem">Phí vận chuyển: <strong><%= order.shipping===0?'Miễn phí':order.shipping.toLocaleString('vi-VN')+' đ' %></strong></div>
+          <div style="font-size:18px;font-weight:800;color:var(--green)">Tổng cộng: <%= order.total.toLocaleString('vi-VN') %> đ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery info -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <div>
+        <div style="font-size:14px;font-weight:800;color:var(--g800);margin-bottom:.75rem">📍 Thông tin giao hàng</div>
+        <div style="font-size:13px;color:var(--g600);line-height:1.8">
+          <div><strong>Người nhận:</strong> <%= order.name %></div>
+          <div><strong>Điện thoại:</strong> <%= order.phone %></div>
+          <div><strong>Địa chỉ:</strong> <%= order.address %></div>
+          <% if(order.note){ %><div><strong>Ghi chú:</strong> <%= order.note %></div><% } %>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:800;color:var(--g800);margin-bottom:.75rem">💳 Thanh toán</div>
+        <div style="font-size:13px;color:var(--g600)">
+          <% const payMap={cod:'💵 Thanh toán khi nhận hàng (COD)',bank:'🏦 Chuyển khoản ngân hàng',momo:'💜 Ví MoMo'}; %>
+          <%= payMap[order.payMethod] || order.payMethod %>
+        </div>
+        <% if(order.voucher){ %><div style="font-size:13px;color:var(--green);margin-top:.5rem">🎟️ Voucher: <strong><%= order.voucher %></strong></div><% } %>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--g200)">
+      <a href="/user/orders" class="btn-outline">← Quay lại danh sách</a>
+      <% if(order.status==='pending'){ %>
+        <form method="POST" action="/user/orders/<%= order._id %>/cancel" style="display:inline">
+          <button class="btn-danger" onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">❌ Hủy đơn hàng</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<style>
+.tl-wrap{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:1rem;margin-bottom:1.25rem;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:14px;top:28px;bottom:-12px;width:2px;background:var(--g200)}
+.tl-item.done::before{background:var(--green)}
+.tl-dot{width:30px;height:30px;border-radius:50%;background:var(--g200);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;z-index:1}
+.tl-item.done .tl-dot{background:var(--green);color:#fff}
+.tl-item.active .tl-dot{background:var(--g800);color:#fff;box-shadow:0 0 0 3px rgba(44,44,42,.15)}
+.tl-info strong{font-size:13px;font-weight:700;color:var(--g800);display:block}
+.tl-info span{font-size:12px;color:var(--g400)}
+</style>

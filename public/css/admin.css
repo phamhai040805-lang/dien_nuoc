@@ -1,0 +1,209 @@
+/* ── ADMIN LAYOUT ── */
+.admin-body { background: var(--g100); }
+
+.admin-nav {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--g800); height: 56px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.admin-nav-inner {
+  max-width: 100%; margin: 0 auto;
+  height: 100%; display: flex; align-items: center;
+  padding: 0 1.5rem; gap: 1rem;
+}
+.admin-nav .brand-name { color: var(--green-mid); }
+.admin-nav .brand-sub  { color: rgba(255,255,255,.4); }
+
+.admin-layout {
+  display: flex;
+  min-height: calc(100vh - 56px);
+}
+
+.admin-sidebar {
+  width: 240px; min-width: 240px;
+  background: #fff;
+  border-right: 1px solid var(--g200);
+  padding: 1.25rem .875rem;
+  display: flex; flex-direction: column; gap: 2px;
+  overflow-y: auto;
+}
+
+.admin-main {
+  flex: 1; padding: 2rem;
+  overflow-y: auto;
+}
+
+/* Sidebar items */
+.sb {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: var(--r-sm);
+  border: none; background: none; width: 100%;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 13px; font-weight: 500; color: var(--g600);
+  cursor: pointer; transition: .15s; text-align: left;
+  text-decoration: none;
+}
+.sb:hover { background: var(--g100); color: var(--g800); }
+.sb.on    { background: var(--green-pale); color: var(--green); font-weight: 700; }
+.sb .si   { font-size: 16px; }
+
+/* Category tree */
+.ct-parent {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: 13px; font-weight: 700; color: var(--g800);
+  transition: .15s; user-select: none;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.ct-parent:hover { background: var(--g100); }
+.ct-parent.el-p  { color: #856404; }
+.ct-parent.wt-p  { color: #0C5460; }
+.ct-children {
+  padding-left: 20px; overflow: hidden;
+  max-height: 0; transition: max-height .3s ease;
+}
+.ct-children.open { max-height: 300px; }
+.ct-child {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: 12px; color: var(--g600);
+  transition: .15s; text-decoration: none;
+}
+.ct-child:hover { background: var(--g100); color: var(--g800); }
+.ct-child.on    { background: var(--green-pale); color: var(--green); font-weight: 700; }
+.ct-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--g400); flex-shrink: 0; }
+.ct-dot.e { background: #c79a00; }
+.ct-dot.w { background: #0C5460; }
+
+/* Admin page header */
+.admin-page-header {
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap;
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.admin-page-header h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--g800);
+}
+.admin-page-header p { font-size: 13px; color: var(--g400); margin-top: 2px; }
+
+/* Table box */
+.tbox {
+  background: #fff; border-radius: var(--r-md);
+  box-shadow: var(--sh-sm); overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.thead2 {
+  padding: 1rem 1.25rem;
+  display: flex; align-items: center; gap: .75rem;
+  border-bottom: 1px solid var(--g200); flex-wrap: wrap;
+}
+.ttitle { font-size: 15px; font-weight: 800; color: var(--g800); }
+.sbox2 {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--g100); border-radius: 50px;
+  padding: 8px 14px; flex: 1; min-width: 180px;
+}
+.sbox2 input {
+  border: none; background: none; outline: none;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 13px; color: var(--g800); width: 100%;
+}
+.fsel {
+  padding: 8px 14px; border-radius: 50px;
+  border: 1.5px solid var(--g200); background: #fff;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 13px; color: var(--g800); cursor: pointer; outline: none;
+}
+.fsel:focus { border-color: var(--green); }
+
+/* Action buttons */
+.tda  { display: flex; gap: 6px; }
+.be2, .bd2 {
+  padding: 5px 11px; border-radius: 50px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  border: none; font-family: 'Be Vietnam Pro', sans-serif; transition: .15s;
+}
+.be2 { background: var(--green-pale); color: var(--green); }
+.be2:hover { background: var(--green-mid); color: #fff; }
+.bd2 { background: var(--orange-pale); color: var(--orange); }
+.bd2:hover { background: var(--orange); color: #fff; }
+
+/* Badges */
+.btag { padding: 3px 9px; border-radius: 50px; font-size: 10px; font-weight: 700; }
+.bok  { background: var(--green-pale); color: var(--green); }
+.blow { background: var(--orange-pale); color: var(--orange); }
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem; margin-bottom: 2rem;
+}
+.scard { background: #fff; border-radius: var(--r-md); padding: 1.25rem; box-shadow: var(--sh-sm); }
+.scard-lbl { font-size: 10px; color: var(--g600); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.scard-val { font-size: 22px; font-weight: 800; color: var(--g800); }
+.scard-val.g { color: var(--green); }
+.scard-val.o { color: var(--orange); }
+.scard-sub  { font-size: 11px; color: var(--g400); margin-top: 4px; }
+
+/* Report */
+.rtabs { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.rtab  {
+  padding: 8px 18px; border-radius: 50px;
+  border: 1.5px solid var(--g200); background: #fff;
+  font-family: 'Be Vietnam Pro', sans-serif; font-size: 13px;
+  font-weight: 600; color: var(--g600); cursor: pointer; transition: .2s;
+}
+.rtab.on { background: var(--green); color: #fff; border-color: var(--green); }
+.cbox    { background: #fff; border-radius: var(--r-md); padding: 1.5rem; box-shadow: var(--sh-sm); margin-top: 1rem; }
+.ctitle  { font-size: 14px; font-weight: 800; color: var(--g800); margin-bottom: 1rem; }
+.barchart{ display: flex; align-items: flex-end; gap: 5px; height: 180px; padding-bottom: 24px; }
+.bwrap   { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; min-width: 0; }
+.bar     { width: 100%; border-radius: 6px 6px 0 0; position: relative; transition: .35s; min-height: 4px; }
+.bar:hover { opacity: .8; }
+.bval    { font-size: 9px; color: var(--g600); position: absolute; top: -16px; width: 100%; text-align: center; }
+.blbl    { font-size: 10px; color: var(--g600); text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Banner admin grid */
+.banner-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.bcard     { background: #fff; border-radius: var(--r-md); overflow: hidden; box-shadow: var(--sh-sm); transition: .2s; }
+.bcard:hover{ box-shadow: var(--sh-md); }
+.bcard-img { height: 150px; background: var(--g100); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.bcard-img img { width: 100%; height: 100%; object-fit: cover; }
+.bcard-body{ padding: 1rem; }
+.bcard-title{ font-size: 14px; font-weight: 700; color: var(--g800); margin-bottom: 4px; }
+.bcard-sub  { font-size: 12px; color: var(--g400); margin-bottom: .75rem; line-height: 1.4; }
+.bcard-foot { padding: .75rem 1rem; border-top: 1px solid var(--g200); display: flex; gap: 6px; align-items: center; }
+
+/* Admin form */
+.admin-form .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.admin-form .fg    { display: flex; flex-direction: column; gap: 6px; }
+.admin-form .fg.full { grid-column: span 2; }
+.flbl  { font-size: 12px; font-weight: 700; color: var(--g600); }
+.finp, .fsel2, .ftxa {
+  padding: 10px 14px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--g200);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 13px; color: var(--g800); outline: none;
+  transition: .2s; background: var(--cream); width: 100%;
+}
+.finp:focus, .fsel2:focus, .ftxa:focus { border-color: var(--green); }
+.ftxa { resize: vertical; min-height: 80px; }
+
+/* User layout override for admin */
+.user-wrap {
+  max-width: 1100px; margin: 0 auto; padding: 2rem;
+  display: grid; grid-template-columns: 240px 1fr; gap: 2rem;
+}
+
+@media(max-width:1024px) {
+  .admin-sidebar { display: none; }
+  .admin-layout  { flex-direction: column; }
+  .stats-grid    { grid-template-columns: repeat(2,1fr); }
+  .admin-form .fgrid { grid-template-columns: 1fr; }
+  .admin-form .fg.full { grid-column: span 1; }
+}

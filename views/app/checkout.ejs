@@ -1,0 +1,104 @@
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a><span class="breadcrumb-sep">›</span>
+      <a href="/cart">Giỏ hàng</a><span class="breadcrumb-sep">›</span><span>Thanh toán</span>
+    </div>
+    <h1>💳 Thanh toán</h1>
+  </div>
+</div>
+
+<form method="POST" action="/checkout" class="checkout-wrap">
+  <div>
+    <!-- Shipping info -->
+    <div class="card card-pad" style="margin-bottom:1.5rem">
+      <div class="card-title" style="margin-bottom:1rem">📍 Thông tin giao hàng</div>
+      <% if (locals.error) { %>
+        <div class="alert-error"><%= error %></div>
+      <% } %>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Họ và tên *</label>
+          <input class="form-input" name="name" value="<%= user?.name || '' %>" placeholder="Nguyễn Văn A" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại *</label>
+          <input class="form-input" name="phone" value="<%= user?.phone || '' %>" placeholder="0901234567" required>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label">Email</label>
+          <input class="form-input" name="email" type="email" value="<%= user?.email || '' %>" placeholder="email@gmail.com">
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label">Địa chỉ giao hàng *</label>
+          <input class="form-input" name="address" value="<%= user?.address || '' %>" placeholder="Số nhà, đường, phường, quận, tỉnh/thành phố" required>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label">Ghi chú</label>
+          <textarea class="form-textarea" name="note" placeholder="VD: Gọi trước 30 phút, giao giờ hành chính..."></textarea>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label class="form-label">Mã voucher</label>
+          <input class="form-input" name="voucher" placeholder="Nhập mã voucher (nếu có)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment method -->
+    <div class="card card-pad">
+      <div class="card-title" style="margin-bottom:1rem">💳 Phương thức thanh toán</div>
+      <div class="pay-method">
+        <label class="pay-opt">
+          <input type="radio" name="payMethod" value="cod" checked>
+          <span style="font-size:1.3rem">💵</span>
+          <div><div style="font-size:14px;font-weight:700">Thanh toán khi nhận hàng (COD)</div><div style="font-size:12px;color:var(--g400)">Trả tiền mặt khi nhận hàng</div></div>
+        </label>
+        <label class="pay-opt">
+          <input type="radio" name="payMethod" value="bank">
+          <span style="font-size:1.3rem">🏦</span>
+          <div><div style="font-size:14px;font-weight:700">Chuyển khoản ngân hàng</div><div style="font-size:12px;color:var(--g400)">MB Bank – STK: 19038123456789</div></div>
+        </label>
+        <label class="pay-opt">
+          <input type="radio" name="payMethod" value="momo">
+          <span style="font-size:1.3rem">💜</span>
+          <div><div style="font-size:14px;font-weight:700">Ví MoMo</div><div style="font-size:12px;color:var(--g400)">Thanh toán qua ứng dụng MoMo</div></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order summary -->
+  <div class="card card-pad" style="position:sticky;top:88px">
+    <div class="card-title" style="margin-bottom:1rem">🛒 Đơn hàng (<%= cart.length %> SP)</div>
+    <% cart.forEach(item => { %>
+    <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--g200)">
+      <span style="font-size:1.25rem;width:28px;text-align:center;flex-shrink:0">
+        <% if(item.product.image){ %><img src="<%= item.product.image %>" style="width:28px;height:28px;object-fit:cover;border-radius:4px"><% } else { %><%= item.product.icon||'📦' %><% } %>
+      </span>
+      <span style="flex:1;font-size:13px"><%= item.product.name %> ×<%= item.qty %></span>
+      <span style="font-size:13px;font-weight:700;color:var(--green)"><%= item.subtotal.toLocaleString('vi-VN') %> đ</span>
+    </div>
+    <% }) %>
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--g200)">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:.5rem"><span>Tạm tính</span><span><%= cartTotal.toLocaleString('vi-VN') %> đ</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:.5rem"><span>Vận chuyển</span>
+        <span><%= cartTotal>=500000 ? 'Miễn phí' : '30.000 đ' %></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:var(--green);padding-top:.75rem;border-top:1px solid var(--g200)">
+        <span>Tổng cộng</span>
+        <span><%= (cartTotal + (cartTotal>=500000?0:30000)).toLocaleString('vi-VN') %> đ</span>
+      </div>
+    </div>
+    <button type="submit" class="btn-primary btn-full" style="margin-top:1.25rem">✅ Đặt hàng ngay</button>
+  </div>
+</form>
+
+<style>
+.checkout-wrap{max-width:1060px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:1fr 360px;gap:2rem;align-items:start}
+.pay-method{display:flex;flex-direction:column;gap:.75rem;margin-top:.75rem}
+.pay-opt{display:flex;align-items:center;gap:12px;padding:1rem;border:1.5px solid var(--g200);border-radius:var(--r-sm);cursor:pointer;transition:.18s}
+.pay-opt:has(input:checked){border-color:var(--green);background:var(--green-pale)}
+.pay-opt input{accent-color:var(--green)}
+.alert-error{background:var(--orange-pale);color:var(--orange);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--orange)}
+@media(max-width:768px){.checkout-wrap{grid-template-columns:1fr}}
+</style>

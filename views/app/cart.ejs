@@ -1,0 +1,131 @@
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb"><a href="/">Trang chủ</a><span class="breadcrumb-sep">›</span><span>Giỏ hàng</span></div>
+    <h1>🛒 Giỏ hàng của bạn</h1>
+  </div>
+</div>
+
+<div class="cart-wrap">
+  <% if (cart.length > 0) { %>
+  <!-- Cart items -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📦 <%= cartCount %> sản phẩm</span>
+        <form method="POST" action="/cart/clear" style="display:inline">
+          <button class="btn-danger btn-sm">Xóa tất cả</button>
+        </form>
+      </div>
+      <% cart.forEach(item => { %>
+      <div class="cart-item">
+        <div class="cart-item-img">
+          <% if (item.product.image) { %>
+            <img src="<%= item.product.image %>" alt="<%= item.product.name %>">
+          <% } else { %>
+            <span><%= item.product.icon || '📦' %></span>
+          <% } %>
+        </div>
+        <div style="flex:1">
+          <a href="/products/<%= item.product._id %>" class="cart-item-name"><%= item.product.name %></a>
+          <div class="cart-item-brand"><%= item.product.brand %></div>
+          <div class="cart-item-price"><%= item.product.price.toLocaleString('vi-VN') %> đ</div>
+          <form method="POST" action="/cart/update" class="qty-wrap" style="gap:8px">
+            <input type="hidden" name="productId" value="<%= item.product._id %>">
+            <button type="submit" name="qty" value="<%= item.qty-1 %>" class="qty-btn">−</button>
+            <span class="qty-val"><%= item.qty %></span>
+            <button type="submit" name="qty" value="<%= item.qty+1 %>" class="qty-btn">+</button>
+          </form>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:800;color:var(--g800)"><%= item.subtotal.toLocaleString('vi-VN') %> đ</div>
+          <form method="POST" action="/cart/remove" style="margin-top:.5rem">
+            <input type="hidden" name="productId" value="<%= item.product._id %>">
+            <button class="btn-danger btn-sm">🗑 Xóa</button>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div>
+    <div class="card card-pad" id="summary-card">
+      <div class="card-title" style="margin-bottom:1rem">💳 Tóm tắt đơn hàng</div>
+      <div class="summary-row"><span>Tạm tính:</span><span id="subtotal-disp"><%= cartTotal.toLocaleString('vi-VN') %> đ</span></div>
+      <div class="summary-row"><span>Phí vận chuyển:</span>
+        <span id="ship-disp"><%= cartTotal >= 500000 ? '<span style="color:var(--green);font-weight:700">Miễn phí</span>' : '30.000 đ' %></span>
+      </div>
+      <% if (cartTotal < 500000) { %>
+        <div style="font-size:11px;color:var(--g400);margin-bottom:.75rem">
+          Mua thêm <%= (500000 - cartTotal).toLocaleString('vi-VN') %>đ để freeship
+        </div>
+      <% } %>
+
+      <!-- Voucher -->
+      <div style="margin:1rem 0">
+        <div style="font-size:12px;font-weight:700;color:var(--g600);margin-bottom:6px">Mã voucher</div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="voucher-inp" placeholder="Nhập mã voucher..."
+            class="form-input" style="font-size:13px;padding:9px 12px">
+          <button class="btn-secondary btn-sm" onclick="applyVoucher()">Áp dụng</button>
+        </div>
+        <div id="voucher-msg" style="font-size:12px;margin-top:6px"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:var(--green);padding-top:.75rem;border-top:1px solid var(--g200)">
+        <span>Tổng cộng</span>
+        <span id="total-disp"><%= (cartTotal + (cartTotal>=500000?0:30000)).toLocaleString('vi-VN') %> đ</span>
+      </div>
+      <a href="/checkout" class="btn-primary btn-full" style="display:flex;margin-top:1.25rem;justify-content:center">Tiến hành thanh toán →</a>
+      <a href="/products" style="display:block;text-align:center;margin-top:.75rem;font-size:13px;color:var(--g400)">← Tiếp tục mua sắm</a>
+    </div>
+  </div>
+
+  <% } else { %>
+  <div class="empty-state" style="grid-column:span 2">
+    <span class="empty-icon">🛒</span>
+    <h3>Giỏ hàng trống</h3>
+    <p>Hãy thêm sản phẩm vào giỏ hàng!</p>
+    <a class="btn-primary" href="/products" style="display:inline-flex;margin-top:.5rem">Mua sắm ngay</a>
+  </div>
+  <% } %>
+</div>
+
+<style>
+.cart-wrap{max-width:1100px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start}
+.cart-item{display:flex;align-items:center;gap:1rem;padding:1rem;border-bottom:1px solid var(--g200)}
+.cart-item:last-child{border-bottom:none}
+.cart-item-img{width:72px;height:72px;background:var(--g100);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;overflow:hidden}
+.cart-item-img img{width:100%;height:100%;object-fit:cover}
+.cart-item-name{font-size:14px;font-weight:700;color:var(--g800);margin-bottom:2px;display:block}
+.cart-item-brand{font-size:11px;color:var(--g400)}
+.cart-item-price{font-size:15px;font-weight:800;color:var(--green)}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:.75rem}
+@media(max-width:768px){.cart-wrap{grid-template-columns:1fr}}
+</style>
+<div id="cart-data"
+  data-subtotal="<%= cartTotal %>"
+  data-shipping="<%= cartTotal >= 500000 ? 0 : 30000 %>"
+  style="display:none"></div>
+<script>
+const cartData = document.getElementById('cart-data').dataset;
+let discount = 0, shipping = parseInt(cartData.shipping), subtotal = parseInt(cartData.subtotal);
+function applyVoucher() {
+  const code = document.getElementById('voucher-inp').value.trim();
+  if (!code) return;
+  fetch('/cart/apply-voucher', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ code, total: subtotal })
+  }).then(r=>r.json()).then(d => {
+    const msg = document.getElementById('voucher-msg');
+    if (d.ok) {
+      discount = d.discount;
+      msg.innerHTML = `<span style="color:var(--green);font-weight:700">✅ ${d.message}</span>`;
+      document.getElementById('total-disp').textContent = (subtotal - discount + shipping).toLocaleString('vi-VN') + ' đ';
+    } else {
+      msg.innerHTML = `<span style="color:var(--orange)">${d.message}</span>`;
+    }
+  });
+}
+</script>

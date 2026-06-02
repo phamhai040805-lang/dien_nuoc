@@ -1,0 +1,63 @@
+<div class="auth-wrap">
+  <div class="auth-card" style="text-align:center">
+    <div style="font-size:4.5rem;margin-bottom:1rem">📬</div>
+    <h1 class="auth-title">Xác thực email</h1>
+    <p class="auth-sub">Chúng tôi đã gửi email xác thực đến<br>
+      <strong style="color:var(--green)"><%= email || 'email của bạn' %></strong>
+    </p>
+    <p style="font-size:13px;color:var(--g600);margin-bottom:1rem">Nhập mã xác thực 6 số được gửi trong email:</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:1.5rem" id="otp-wrap">
+      <input class="otp-inp" maxlength="1" oninput="moveOtp(this,0)" onkeydown="backOtp(event,this,0)">
+      <input class="otp-inp" maxlength="1" oninput="moveOtp(this,1)" onkeydown="backOtp(event,this,1)">
+      <input class="otp-inp" maxlength="1" oninput="moveOtp(this,2)" onkeydown="backOtp(event,this,2)">
+      <input class="otp-inp" maxlength="1" oninput="moveOtp(this,3)" onkeydown="backOtp(event,this,3)">
+      <input class="otp-inp" maxlength="1" oninput="moveOtp(this,4)" onkeydown="backOtp(event,this,4)">
+      <input class="otp-inp" maxlength="1" oninput="moveOtp(this,5)" onkeydown="backOtp(event,this,5)">
+    </div>
+    <div id="verify-err" style="display:none;background:var(--orange-pale);color:var(--orange);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--orange)"></div>
+    <button class="btn-primary btn-full" onclick="doVerify()">✅ Xác thực ngay</button>
+    <div style="margin-top:1.5rem;padding:1rem;background:var(--g100);border-radius:var(--r-md);font-size:13px;color:var(--g600)">
+      <div id="timer-wrap">Gửi lại mã sau <strong id="timer" style="color:var(--green)">60</strong> giây</div>
+      <div id="resend-wrap" style="display:none">
+        Không nhận được email?
+        <button onclick="resendOtp()" style="background:none;border:none;cursor:pointer;font-weight:700;color:var(--green);font-family:'Be Vietnam Pro',sans-serif">Gửi lại</button>
+      </div>
+    </div>
+    <div id="success-wrap" style="display:none;margin-top:1.5rem">
+      <div style="background:var(--green-pale);border-radius:var(--r-md);padding:1.25rem;font-size:14px;color:var(--green);font-weight:600">
+        🎉 Email đã được xác thực thành công!
+      </div>
+      <a href="/auth/login" class="btn-primary btn-full" style="display:flex;justify-content:center;margin-top:1rem">Đăng nhập ngay →</a>
+    </div>
+    <div class="auth-footer"><a href="/auth/login" class="auth-link">← Quay lại đăng nhập</a></div>
+  </div>
+</div>
+<style>
+.otp-inp{width:46px;height:54px;text-align:center;font-size:22px;font-weight:800;border:1.5px solid var(--g200);border-radius:var(--r-sm);outline:none;font-family:'Be Vietnam Pro',sans-serif;transition:.2s}
+.otp-inp:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,110,86,.1)}
+.otp-inp.filled{border-color:var(--green);background:var(--green-pale);color:var(--green)}
+</style>
+<script>
+let countdown=60;
+window.onload=()=>{startTimer();document.querySelectorAll('.otp-inp')[0]?.focus();}
+function moveOtp(inp,idx){
+  inp.classList.toggle('filled',inp.value!=='');
+  if(inp.value&&idx<5)document.querySelectorAll('.otp-inp')[idx+1]?.focus();
+  const all=[...document.querySelectorAll('.otp-inp')].map(x=>x.value);
+  if(all.every(v=>v))doVerify();
+}
+function backOtp(e,inp,idx){if(e.key==='Backspace'&&!inp.value&&idx>0){const prev=document.querySelectorAll('.otp-inp')[idx-1];prev.value='';prev.classList.remove('filled');prev.focus();}}
+function startTimer(){
+  countdown=60;document.getElementById('timer-wrap').style.display='block';document.getElementById('resend-wrap').style.display='none';
+  const t=setInterval(()=>{countdown--;const el=document.getElementById('timer');if(el)el.textContent=countdown;if(countdown<=0){clearInterval(t);document.getElementById('timer-wrap').style.display='none';document.getElementById('resend-wrap').style.display='block';}},1000);
+}
+function resendOtp(){document.querySelectorAll('.otp-inp').forEach(x=>{x.value='';x.classList.remove('filled');});document.querySelectorAll('.otp-inp')[0]?.focus();startTimer();showToast('📨 Đã gửi lại mã xác thực!');}
+function doVerify(){
+  const code=[...document.querySelectorAll('.otp-inp')].map(x=>x.value).join('');
+  const err=document.getElementById('verify-err');
+  if(code.length<6){err.textContent='Vui lòng nhập đủ 6 số.';err.style.display='block';return;}
+  err.style.display='none';
+  document.getElementById('otp-wrap').style.opacity='.5';
+  document.getElementById('success-wrap').style.display='block';
+}
+</script>

@@ -1,0 +1,86 @@
+<!-- BANNER SLIDER -->
+<div id="banner-section">
+  <% if (banners.length > 0) { %>
+  <div class="banner-wrap">
+    <div class="banner-track" id="bttrack">
+      <% banners.forEach((b, i) => { %>
+      <div class="banner-slide">
+        <% if (b.image) { %>
+          <img src="<%= b.image %>" alt="<%= b.title || 'Banner' %>">
+        <% } else { %>
+          <div class="slide-bg" style="background:linear-gradient(135deg,#0F6E56,#0a4a38)"></div>
+        <% } %>
+        <div class="banner-overlay"></div>
+        <div class="banner-text">
+          <% if (b.title) { %><h2><%= b.title %></h2><% } %>
+          <% if (b.sub)   { %><p><%= b.sub %></p><% } %>
+          <% if (b.cta)   { %><a class="banner-btn" href="/products"><%= b.cta %> →</a><% } %>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% if (banners.length > 1) { %>
+      <button class="banner-arrow banner-prev" onclick="moveBanner(-1)">&#8249;</button>
+      <button class="banner-arrow banner-next" onclick="moveBanner(1)">&#8250;</button>
+      <div class="banner-dots" id="banner-dots">
+        <% banners.forEach((_, i) => { %>
+          <button class="banner-dot <%= i===0?'on':'' %>" onclick="goBanner(<%= i %>)"></button>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+  <% } else { %>
+  <div class="banner-empty">
+    <h2>⚡ ĐiệnNước Pro</h2>
+    <p>Vật tư điện nước chất lượng cao – Giao hàng toàn quốc</p>
+    <a class="banner-btn" href="/products">🛒 Xem sản phẩm</a>
+  </div>
+  <% } %>
+</div>
+
+<!-- FEATURE STRIP -->
+<div class="feature-strip">
+  <div class="feature-inner">
+    <div class="feature-item"><span class="feature-icon">🚚</span><div class="feature-text"><strong>Giao hàng nhanh</strong><span>Nội thành trong ngày</span></div></div>
+    <div class="feature-item"><span class="feature-icon">🛡️</span><div class="feature-text"><strong>Bảo hành 12 tháng</strong><span>Cam kết chính hãng 100%</span></div></div>
+    <div class="feature-item"><span class="feature-icon">🔧</span><div class="feature-text"><strong>Hỗ trợ lắp đặt</strong><span>Tư vấn & lắp đặt tận nơi</span></div></div>
+    <div class="feature-item"><span class="feature-icon">↩️</span><div class="feature-text"><strong>Đổi trả 30 ngày</strong><span>Miễn phí đổi trả lỗi NSX</span></div></div>
+  </div>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<div class="section">
+  <div class="sec-head">
+    <h2 class="sec-title">Sản phẩm <span>nổi bật</span></h2>
+    <a class="sec-link" href="/products">Xem tất cả →</a>
+  </div>
+  <% if (featured.length > 0) { %>
+  <div class="prod-grid">
+    <% featured.forEach(product => { %>
+      <%- include('../partials/product-card', { product }) %>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <div class="empty-state">
+    <span class="empty-icon">📦</span>
+    <h3>Chưa có sản phẩm</h3>
+    <p>Admin hãy thêm sản phẩm để hiển thị tại đây.</p>
+    <% if (isAdmin) { %><a class="btn-primary" href="/admin/products/new" style="display:inline-flex;margin-top:.5rem">➕ Thêm sản phẩm</a><% } %>
+  </div>
+  <% } %>
+</div>
+
+<div id="banner-data" data-total="<%= banners.length %>" style="display:none"></div>
+<script>
+// Banner slider
+let bSlide = 0, bTotal = parseInt(document.getElementById('banner-data').dataset.total) || 0, bTimer = null;
+function renderBanner() {
+  const track = document.getElementById('bttrack');
+  if (!track) return;
+  track.style.transform = `translateX(-${bSlide * 100}%)`;
+  document.querySelectorAll('.banner-dot').forEach((d,i) => d.classList.toggle('on', i===bSlide));
+}
+function moveBanner(d) { bSlide = (bSlide + d + bTotal) % bTotal; renderBanner(); }
+function goBanner(i)   { bSlide = i; renderBanner(); }
+if (bTotal > 1) bTimer = setInterval(() => moveBanner(1), 3000);
+</script>

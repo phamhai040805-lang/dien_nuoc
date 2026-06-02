@@ -1,0 +1,82 @@
+<%- include('../partials/user-sidebar', { active: 'orders' }) %>
+
+<div class="user-content">
+  <div class="card-header"><span class="card-title">📦 Đơn hàng của tôi</span></div>
+  <div class="card-body">
+
+    <% if (locals.success) { %>
+      <div style="background:var(--green-pale);color:var(--green);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1rem;border-left:3px solid var(--green)">
+        🎉 Đặt hàng thành công! Chúng tôi sẽ xác nhận và liên hệ sớm nhất.
+      </div>
+    <% } %>
+
+    <!-- Filter tabs -->
+    <div style="display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap">
+      <% [['','Tất cả'],['pending','⏳ Chờ xác nhận'],['confirmed','✅ Đã xác nhận'],['shipping','🚚 Đang giao'],['delivered','📦 Đã nhận'],['cancelled','❌ Đã hủy']].forEach(([val,lbl]) => { %>
+        <a href="/user/orders?status=<%= val %>"
+           class="chip <%= status===val ? 'active' : '' %>"><%= lbl %></a>
+      <% }) %>
+    </div>
+
+    <% if (orders.length > 0) { %>
+      <% orders.forEach(order => { %>
+      <div class="order-card">
+        <div class="order-head">
+          <div>
+            <div class="order-id">🧾 <%= order._id.toString().slice(-8).toUpperCase() %></div>
+            <div class="order-date">Ngày đặt: <%= new Date(order.createdAt).toLocaleDateString('vi-VN') %></div>
+          </div>
+          <span class="badge <%= statusClass(order.status) %>"><%= statusLabel(order.status) %></span>
+        </div>
+        <div class="order-body">
+          <% order.items.slice(0,2).forEach(item => { %>
+          <div class="order-item-row">
+            <span style="font-size:1.5rem;width:32px;text-align:center;flex-shrink:0">
+              <% if(item.image){ %><img src="<%= item.image %>" style="width:32px;height:32px;object-fit:cover;border-radius:6px"><% } else { %><%= item.icon||'📦' %><% } %>
+            </span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600;color:var(--g800)"><%= item.name %></div>
+              <div style="font-size:11px;color:var(--g400)">Số lượng: <%= item.qty %></div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:var(--green)"><%= (item.price*item.qty).toLocaleString('vi-VN') %> đ</div>
+          </div>
+          <% }) %>
+          <% if(order.items.length>2){ %><div style="font-size:12px;color:var(--g400);padding:.4rem 0">+<%= order.items.length-2 %> sản phẩm khác...</div><% } %>
+        </div>
+        <div class="order-foot">
+          <div class="order-total">Tổng: <%= order.total.toLocaleString('vi-VN') %> đ</div>
+          <div style="display:flex;gap:8px">
+            <a href="/user/orders/<%= order._id %>" class="btn-secondary btn-sm">Xem chi tiết</a>
+            <% if(order.status==='pending'){ %>
+              <form method="POST" action="/user/orders/<%= order._id %>/cancel" style="display:inline">
+                <button class="btn-danger btn-sm" onclick="return confirm('Hủy đơn hàng này?')">Hủy đơn</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+      <%- include('../partials/pagination', { query: { status }, currentPage, totalPages }) %>
+    <% } else { %>
+      <div class="empty-state">
+        <span class="empty-icon">📦</span>
+        <h3>Chưa có đơn hàng</h3>
+        <p>Bạn chưa có đơn hàng nào<%= status ? ' trong trạng thái này' : '' %>.</p>
+        <a class="btn-primary" href="/products" style="display:inline-flex;margin-top:.5rem">Mua sắm ngay</a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+.order-card{background:#fff;border-radius:var(--r-md);box-shadow:var(--sh-sm);margin-bottom:1rem;overflow:hidden;transition:.2s}
+.order-card:hover{box-shadow:var(--sh-md)}
+.order-head{padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;border-bottom:1px solid var(--g200);background:var(--g100)}
+.order-id{font-size:13px;font-weight:800;color:var(--g800)}
+.order-date{font-size:12px;color:var(--g400)}
+.order-body{padding:1rem 1.25rem}
+.order-item-row{display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--g200)}
+.order-item-row:last-child{border-bottom:none}
+.order-foot{padding:1rem 1.25rem;border-top:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;background:var(--cream)}
+.order-total{font-size:16px;font-weight:800;color:var(--green)}
+</style>

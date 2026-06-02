@@ -1,0 +1,13 @@
+<div class="search-overlay" id="search-overlay" onclick="closeSearch(event)">
+  <div class="search-box-big" onclick="event.stopPropagation()">
+    <input type="text" id="search-input" placeholder="Tìm sản phẩm điện, nước..." oninput="doSearch(this.value)" autofocus>
+    <div class="search-hints">
+      <button class="search-hint" onclick="quickSearch('Đèn LED')">Đèn LED</button>
+      <button class="search-hint" onclick="quickSearch('Vòi nước')">Vòi nước</button>
+      <button class="search-hint" onclick="quickSearch('Quạt điện')">Quạt điện</button>
+      <button class="search-hint" onclick="quickSearch('Bơm nước')">Bơm nước</button>
+      <button class="search-hint" onclick="quickSearch('Aptomat')">Aptomat</button>
+    </div>
+    <div id="search-results" style="margin-top:1rem"></div>
+  </div>
+</div>
